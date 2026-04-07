@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Propuesta Cusezar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E30613;
+    --dark-red: #B8050F;
+    --yellow: #F5B800;
+    --gold-bg: #FFF8E1;
+    --gray-900: #2D2D2D;
+    --gray-700: #4A4A4A;
+    --gray-500: #7A7A7A;
+    --gray-300: #B0B0B0;
+    --gray-100: #F2F2F2;
+    --gray-50: #F8F8F8;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #fff;
+    color: var(--gray-900);
+    min-height: 100vh;
+  }
+
+  .wrapper {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+  }
+
+  /* ── Loader ── */
+  #loader {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: #fff; z-index: 999;
+    gap: 16px;
+  }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--gray-100);
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loader p { color: var(--gray-700); font-size: 14px; font-weight: 500; }
+
+  /* ── Header ── */
+  .header {
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 3px solid var(--red);
+  }
+  .logo { display: flex; align-items: center; gap: 6px; }
+  .logo-text { font-size: 22px; font-weight: 800; letter-spacing: -.5px; color: var(--gray-900); }
+  .logo-dot {
+    width: 7px; height: 7px; border-radius: 1px;
+    background: var(--red); margin-bottom: 8px;
+  }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    background: var(--gray-100); color: var(--gray-700);
+  }
+  .badge-success { background: var(--red); color: #fff; }
+
+  /* ── Greeting ── */
+  .greeting { padding: 24px 20px 16px; }
+  .greeting-sub { font-size: 14px; color: var(--gray-500); font-weight: 500; margin-bottom: 4px; }
+  .greeting h1 {
+    font-size: 26px; font-weight: 800; line-height: 1.15;
+    letter-spacing: -.02em;
+  }
+  .greeting h1 span { color: var(--red); }
+
+  /* ── Carousel ── */
+  .carousel-wrap { padding: 0 16px; }
+  .carousel {
+    position: relative;
+    width: 100%; aspect-ratio: 16/10;
+    border-radius: 16px; overflow: hidden;
+    touch-action: pan-y;
+  }
+  .carousel-slide {
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity .5s ease;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .carousel-slide.active { opacity: 1; }
+  .carousel-slide svg { opacity: .8; }
+  .carousel-slide span {
+    color: rgba(255,255,255,.7); font-size: 12px;
+    font-weight: 600; letter-spacing: .05em;
+  }
+  .carousel-dots {
+    position: absolute; bottom: 12px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 2;
+  }
+  .carousel-dot {
+    height: 8px; border-radius: 4px; border: none; cursor: pointer;
+    background: rgba(255,255,255,.5); transition: all .3s;
+  }
+  .carousel-dot.active { background: var(--yellow); width: 20px; }
+  .carousel-dot:not(.active) { width: 8px; }
+  .carousel-hint {
+    padding: 4px 20px 0; text-align: center;
+    font-size: 10px; color: var(--gray-300); font-style: italic;
+  }
+
+  /* ── Chips row ── */
+  .chips { padding: 12px 20px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ── Pre-calificación ── */
+  .section { padding: 24px 20px 0; }
+  .section-label {
+    font-size: 12px; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--red);
+    font-weight: 600; margin-bottom: 12px;
+  }
+  .precal-card {
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--gray-900), var(--gray-700));
+    padding: 24px 20px; color: #fff;
+  }
+  .precal-sub { font-size: 13px; opacity: .7; margin-bottom: 4px; }
+  .precal-amount {
+    font-size: 32px; font-weight: 800;
+    letter-spacing: -.02em; margin-bottom: 16px;
+    color: var(--yellow);
+  }
+  .precal-grid { display: flex; gap: 12px; }
+  .precal-box {
+    flex: 1; padding: 12px;
+    background: rgba(255,255,255,.08); border-radius: 10px;
+  }
+  .precal-box-label {
+    font-size: 10px; opacity: .6; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .precal-box-val { font-size: 15px; font-weight: 700; }
+
+  /* ── Subsidio ── */
+  .subsidio-card {
+    padding: 16px 20px; border-radius: 14px;
+    background: var(--gold-bg); border: 1px solid var(--yellow);
+  }
+  .subsidio-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .subsidio-star {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--yellow); display: flex;
+    align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 14px; font-weight: 700; color: var(--gray-900);
+  }
+  .subsidio-head span { font-size: 14px; font-weight: 700; color: var(--gray-900); }
+  .subsidio-body { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+  .subsidio-body strong { color: var(--red); }
+
+  /* ── Stats grid ── */
+  .stats-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stat {
+    flex: 1 1 45%; padding: 16px 14px; border-radius: 12px;
+    background: var(--gray-50); color: var(--gray-900);
+  }
+  .stat.accent { background: var(--red); color: #fff; }
+  .stat-label {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: .08em; opacity: .7;
+    margin-bottom: 6px; font-weight: 500;
+  }
+  .stat-val { font-size: 18px; font-weight: 700; line-height: 1.2; }
+
+  /* ── Amenidades ── */
+  .amenidades { display: flex; flex-wrap: wrap; gap: 8px; }
+  .amenidad {
+    padding: 8px 14px; border-radius: 10px;
+    background: var(--gray-100); font-size: 13px;
+    font-weight: 500; color: var(--gray-700);
+  }
+
+  /* ── Planta ── */
+  .planta {
+    width: 100%; height: 200px; background: var(--gray-100);
+    border-radius: 16px; display: flex;
+    flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+  .planta span {
+    color: var(--gray-300); font-size: 11px;
+    font-weight: 600; letter-spacing: .08em;
+  }
+
+  /* ── Botones ── */
+  .btn-visit {
+    width: 100%; padding: 18px; border-radius: 16px; border: none;
+    background: var(--yellow); color: var(--gray-900);
+    font-size: 17px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 28px rgba(245,184,0,.35);
+    transition: transform .2s, box-shadow .2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-visit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px rgba(245,184,0,.45);
+  }
+
+  .btn-save {
+    width: 100%; padding: 16px; border-radius: 14px;
+    border: 2px solid var(--gray-900); background: transparent;
+    color: var(--gray-900); font-size: 15px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center;
+    justify-content: center; gap: 10px;
+    transition: all .3s; font-family: 'DM Sans', sans-serif;
+  }
+  .btn-save.saved { border-color: #0a7c42; color: #0a7c42; background: #e6f5ed; }
+  .btn-save:disabled { opacity: .6; cursor: wait; }
+
+  /* ── Calendario ── */
+  .calendar-wrap {
+    background: #fff; border-radius: 20px; padding: 20px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    border: 1px solid var(--gray-100);
+  }
+  .cal-section-label {
+    font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--gray-900);
+  }
+  .dates-scroll {
+    display: flex; gap: 8px;
+    overflow-x: auto; padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .dates-scroll::-webkit-scrollbar { display: none; }
+  .date-btn {
+    flex-shrink: 0; width: 56px; padding: 10px 0;
+    border-radius: 12px; border: none; cursor: pointer;
+    background: var(--gray-100); color: var(--gray-900);
+    transition: all .2s; text-align: center;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .date-btn.active { background: var(--red); color: #fff; }
+  .date-btn .day-name { font-size: 11px; opacity: .7; font-weight: 500; }
+  .date-btn .day-num { font-size: 20px; font-weight: 700; margin: 2px 0; }
+  .date-btn .day-month { font-size: 10px; opacity: .6; }
+  .times-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    margin-top: 8px;
+  }
+  .time-btn {
+    padding: 10px 0; border-radius: 10px; border: none;
+    cursor: pointer; font-size: 14px; font-weight: 600;
+    background: var(--gray-100); color: var(--gray-700);
+    transition: all .2s; font-family: 'DM Sans', sans-serif;
+  }
+  .time-btn.active { background: var(--red); color: #fff; }
+  .btn-confirm {
+    margin-top: 20px; width: 100%; padding: 16px;
+    border-radius: 14px; border: none;
+    background: var(--yellow); color: var(--gray-900);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(245,184,0,.35);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .confirm-success { text-align: center; padding: 32px 16px; }
+  .confirm-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--red); display: flex;
+    align-items: center; justify-content: center;
+    margin: 0 auto 16px; font-size: 28px; color: #fff; font-weight: 700;
+  }
+  .confirm-title { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+  .confirm-body { font-size: 14px; color: var(--gray-500); line-height: 1.5; }
+
+  /* ── Accent line + footer ── */
+  .accent-line {
+    margin: 32px 20px 0; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--red), var(--yellow), transparent);
+  }
+  .footer {
+    padding: 20px 20px 32px; text-align: center;
+    font-size: 11px; color: var(--gray-300); line-height: 1.6;
+  }
+  .footer strong { color: var(--gray-900); font-weight: 600; }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <p>Cargando tu propuesta...</p>
+</div>
+
+<div class="wrapper" id="app" style="display:none;">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-text">CUSEZAR</span>
+      <div class="logo-dot"></div>
+    </div>
+    <span id="badge-precal" class="badge badge-success" style="display:none;">✓ Precalificado</span>
+  </header>
+
+  <!-- Greeting -->
+  <div class="greeting">
+    <div class="greeting-sub" id="greeting-sub"></div>
+    <h1>Tu hogar ideal en<br /><span id="proyecto-nombre"></span></h1>
+  </div>
+
+  <!-- Carousel -->
+  <div class="carousel-wrap">
+    <div class="carousel" id="carousel"
+         ontouchstart="carouselTouchStart(event)"
+         ontouchend="carouselTouchEnd(event)">
+      <div class="carousel-slide active" style="background:linear-gradient(135deg,#3a3a3a,#5a5a5a 50%,#4a4a4a)">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect x="8" y="20" width="32" height="22" rx="2" fill="rgba(255,255,255,0.3)"/>
+          <rect x="14" y="8" width="20" height="34" rx="1" fill="rgba(255,255,255,0.2)"/>
+          <rect x="17" y="12" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="12" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="17" y="18" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="18" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="17" y="24" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="24" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="20" y="32" width="8" height="10" rx="1" fill="rgba(255,255,255,0.35)"/>
+          <circle cx="36" cy="12" r="5" fill="rgba(255,184,0,0.5)"/>
+        </svg>
+        <span>FACHADA EXTERIOR</span>
+      </div>
+      <div class="carousel-slide" style="background:linear-gradient(135deg,#4a3a2a,#6a5a4a 50%,#5a4a3a)">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect x="8" y="20" width="32" height="22" rx="2" fill="rgba(255,255,255,0.3)"/>
+          <rect x="14" y="8" width="20" height="34" rx="1" fill="rgba(255,255,255,0.2)"/>
+          <rect x="17" y="12" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="12" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="17" y="18" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="18" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="17" y="24" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="24" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="20" y="32" width="8" height="10" rx="1" fill="rgba(255,255,255,0.35)"/>
+          <circle cx="36" cy="12" r="5" fill="rgba(255,184,0,0.5)"/>
+        </svg>
+        <span>SALA MODELO</span>
+      </div>
+      <div class="carousel-slide" style="background:linear-gradient(135deg,#2a4a3a,#3a6a5a 50%,#2a5a4a)">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <rect x="8" y="20" width="32" height="22" rx="2" fill="rgba(255,255,255,0.3)"/>
+          <rect x="14" y="8" width="20" height="34" rx="1" fill="rgba(255,255,255,0.2)"/>
+          <rect x="17" y="12" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="12" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="17" y="18" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="18" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="17" y="24" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="23" y="24" width="4" height="4" rx=".5" fill="rgba(255,255,255,0.4)"/>
+          <rect x="20" y="32" width="8" height="10" rx="1" fill="rgba(255,255,255,0.35)"/>
+          <circle cx="36" cy="12" r="5" fill="rgba(255,184,0,0.5)"/>
+        </svg>
+        <span>ZONAS COMUNES</span>
+      </div>
+      <div class="carousel-dots">
+        <button class="carousel-dot active" onclick="setSlide(0)"></button>
+        <button class="carousel-dot" onclick="setSlide(1)"></button>
+        <button class="carousel-dot" onclick="setSlide(2)"></button>
+      </div>
+    </div>
+  </div>
+  <p class="carousel-hint no-print">← Desliza para ver más renders →</p>
+
+  <!-- Chips -->
+  <div class="chips">
+    <span class="badge" id="chip-ciudad"></span>
+    <span class="badge" id="chip-tipo"></span>
+    <span class="badge" id="chip-entrega"></span>
+  </div>
+
+  <!-- Precalificación -->
+  <div class="section">
+    <div class="section-label">Tu precalificación</div>
+    <div class="precal-card">
+      <div class="precal-sub">Monto aprobado hasta</div>
+      <div class="precal-amount" id="precal-monto"></div>
+      <div class="precal-grid">
+        <div class="precal-box">
+          <div class="precal-box-label">Ingresos</div>
+          <div class="precal-box-val" id="precal-ingresos"></div>
+        </div>
+        <div class="precal-box">
+          <div class="precal-box-label">Cuota máx.</div>
+          <div class="precal-box-val" id="precal-cuota"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subsidio -->
+  <div class="section" id="subsidio-section" style="display:none;">
+    <div class="subsidio-card">
+      <div class="subsidio-head">
+        <div class="subsidio-star">★</div>
+        <span>¡Aplicas a subsidio!</span>
+      </div>
+      <div class="subsidio-body" id="subsidio-body"></div>
+    </div>
+  </div>
+
+  <!-- Detalles del proyecto -->
+  <div class="section">
+    <div class="section-label">Detalles del proyecto</div>
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Precio desde</div>
+        <div class="stat-val" id="stat-precio"></div>
+      </div>
+      <div class="stat accent">
+        <div class="stat-label">Con subsidio</div>
+        <div class="stat-val" id="stat-precio-sub"></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Área</div>
+        <div class="stat-val" id="stat-area"></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Habitaciones</div>
+        <div class="stat-val" id="stat-hab"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Amenidades -->
+  <div class="section">
+    <div class="section-label">Amenidades</div>
+    <div class="amenidades" id="amenidades"></div>
+  </div>
+
+  <!-- Planta tipo -->
+  <div class="section">
+    <div class="section-label">Planta tipo</div>
+    <div class="planta">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="8" width="48" height="48" rx="2" stroke="#B0B0B0" stroke-width="1.5" fill="none"/>
+        <rect x="14" y="14" width="16" height="12" rx="1" stroke="#B0B0B0" stroke-width="1" fill="#F2F2F2"/>
+        <rect x="34" y="14" width="16" height="12" rx="1" stroke="#B0B0B0" stroke-width="1" fill="#F2F2F2"/>
+        <rect x="14" y="30" width="16" height="20" rx="1" stroke="#B0B0B0" stroke-width="1" fill="#F2F2F2"/>
+        <rect x="34" y="30" width="16" height="10" rx="1" stroke="#B0B0B0" stroke-width="1" fill="#F2F2F2"/>
+        <rect x="34" y="44" width="16" height="6" rx="1" stroke="#B0B0B0" stroke-width="1" fill="#F2F2F2"/>
+      </svg>
+      <span>PLANTA TIPO</span>
+    </div>
+  </div>
+
+  <!-- Botones de acción -->
+  <div class="section no-print" style="padding-top:32px;">
+    <div id="calendar-container">
+      <button class="btn-visit" id="btn-agendar" onclick="showCalendar()">
+        📅 Agendar visita a sala de ventas
+      </button>
+      <div id="calendar-picker" style="display:none;">
+        <div class="calendar-wrap">
+          <div id="calendar-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section no-print" style="padding-top:12px; padding-bottom:0;">
+    <button class="btn-save" id="btn-save" onclick="saveProposal()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5" stroke="#2D2D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3 14v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="#2D2D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Guardar propuesta
+    </button>
+  </div>
+
+  <!-- Accent line -->
+  <div class="accent-line"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span id="footer-text"></span><br />
+    Esta información es preliminar y está sujeta a verificación.<br />
+    <strong id="footer-year"></strong>
+  </div>
+
+</div>
+
+<!-- jsPDF -->
+<script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════
+   UTILIDADES
+═══════════════════════════════════════════════ */
+const formatCOP = (n) =>
+  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
+
+const $ = (id) => document.getElementById(id);
+const parseNum = (v) => v ? Number(v) : 0;
+const parseBool = (v) => v === 'true' || v === '1';
+
+/* ═══════════════════════════════════════════════
+   LEER PARÁMETROS DE URL
+   Cada clave del MOCK_SF_DATA se mapea como:
+   lead_nombre, lead_telefono, lead_email
+   precal_aplica, precal_montoAprobado, precal_ingresosMensuales, precal_capacidadEndeudamiento
+   proy_nombre, proy_ciudad, proy_tipo, proy_areaDesde, proy_areaHasta,
+   proy_precioDesde, proy_precioHasta, proy_habitaciones, proy_banos,
+   proy_parqueadero, proy_entrega, proy_amenidades (separadas por |)
+   sub_aplica, sub_tipo, sub_monto, sub_cajaCompensacion
+═══════════════════════════════════════════════ */
+function getParams() {
+  const p = new URLSearchParams(window.location.search);
+
+  /* Datos de ejemplo/fallback para preview */
+  const defaults = {
+    lead_nombre: 'Juan Carlos Méndez',
+    lead_telefono: '+573001234567',
+    lead_email: 'juan.mendez@email.com',
+    precal_aplica: 'true',
+    precal_montoAprobado: '285000000',
+    precal_ingresosMensuales: '8500000',
+    precal_capacidadEndeudamiento: '2550000',
+    proy_nombre: 'Mirador del Bosque',
+    proy_ciudad: 'Barranquilla',
+    proy_tipo: 'Apartamentos',
+    proy_areaDesde: '58',
+    proy_areaHasta: '82',
+    proy_precioDesde: '245000000',
+    proy_precioHasta: '320000000',
+    proy_habitaciones: '2 - 3',
+    proy_banos: '2',
+    proy_parqueadero: 'true',
+    proy_entrega: 'Diciembre 2027',
+    proy_amenidades: 'Piscina|Gimnasio|Salón social|Zona BBQ|Parque infantil|Coworking|Seguridad 24/7',
+    sub_aplica: 'true',
+    sub_tipo: 'Mi Casa Ya',
+    sub_monto: '42000000',
+    sub_cajaCompensacion: 'Combarranquilla',
+  };
+
+  const get = (key) => p.has(key) ? p.get(key) : defaults[key];
+
+  return {
+    lead: {
+      nombre: get('lead_nombre'),
+      telefono: get('lead_telefono'),
+      email: get('lead_email'),
+    },
+    precalificacion: {
+      aplica: parseBool(get('precal_aplica')),
+      montoAprobado: parseNum(get('precal_montoAprobado')),
+      ingresosMensuales: parseNum(get('precal_ingresosMensuales')),
+      capacidadEndeudamiento: parseNum(get('precal_capacidadEndeudamiento')),
+    },
+    proyecto: {
+      nombre: get('proy_nombre'),
+      ciudad: get('proy_ciudad'),
+      tipo: get('proy_tipo'),
+      areaDesde: parseNum(get('proy_areaDesde')),
+      areaHasta: parseNum(get('proy_areaHasta')),
+      precioDesde: parseNum(get('proy_precioDesde')),
+      precioHasta: parseNum(get('proy_precioHasta')),
+      habitaciones: get('proy_habitaciones'),
+      banos: get('proy_banos'),
+      parqueadero: parseBool(get('proy_parqueadero')),
+      entrega: get('proy_entrega'),
+      amenidades: get('proy_amenidades').split('|').filter(Boolean),
+    },
+    subsidio: {
+      aplica: parseBool(get('sub_aplica')),
+      tipo: get('sub_tipo'),
+      monto: parseNum(get('sub_monto')),
+      cajaCompensacion: get('sub_cajaCompensacion'),
+    },
+  };
+}
+
+/* ═══════════════════════════════════════════════
+   CONTADOR ANIMADO
+═══════════════════════════════════════════════ */
+function animateCounter(el, target, duration = 1200) {
+  const start = performance.now();
+  const tick = (now) => {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = formatCOP(Math.round(eased * target));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ═══════════════════════════════════════════════
+   CAROUSEL
+═══════════════════════════════════════════════ */
+let currentSlide = 0;
+let touchStartX = 0;
+
+function setSlide(idx) {
+  const slides = document.querySelectorAll('.carousel-slide');
+  const dots = document.querySelectorAll('.carousel-dot');
+  slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+  dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  currentSlide = idx;
+}
+
+function carouselTouchStart(e) { touchStartX = e.touches[0].clientX; }
+function carouselTouchEnd(e) {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 40) setSlide(diff > 0 ? (currentSlide + 1) % 3 : (currentSlide + 2) % 3);
+}
+
+/* ═══════════════════════════════════════════════
+   CALENDARIO
+═══════════════════════════════════════════════ */
+const DAY_NAMES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MON_NAMES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const TIMES = ['9:00 AM','10:00 AM','11:00 AM','2:00 PM','3:00 PM','4:00 PM'];
+
+let selDate = null, selTime = null;
+
+function showCalendar() {
+  $('btn-agendar').style.display = 'none';
+  $('calendar-picker').style.display = 'block';
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const today = new Date();
+  const dates = [];
+  let d = new Date(today);
+  d.setDate(d.getDate() + 1);
+  while (dates.length < 10) {
+    if (d.getDay() !== 0) dates.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+
+  let html = `<div class="cal-section-label">Elige un día</div>
+    <div class="dates-scroll">`;
+  dates.forEach((dt, i) => {
+    const active = selDate && dt.toDateString() === selDate.toDateString();
+    html += `<button class="date-btn${active ? ' active' : ''}" onclick="selectDate(${i},${dt.getTime()})">
+      <div class="day-name">${DAY_NAMES[dt.getDay()]}</div>
+      <div class="day-num">${dt.getDate()}</div>
+      <div class="day-month">${MON_NAMES[dt.getMonth()]}</div>
+    </button>`;
+  });
+  html += `</div>`;
+
+  if (selDate) {
+    html += `<div class="cal-section-label" style="margin-top:20px;">Elige una hora</div>
+      <div class="times-grid">`;
+    TIMES.forEach(t => {
+      html += `<button class="time-btn${selTime === t ? ' active' : ''}" onclick="selectTime('${t}')">${t}</button>`;
+    });
+    html += `</div>`;
+  }
+
+  if (selDate && selTime) {
+    html += `<button class="btn-confirm" onclick="confirmVisit()">Confirmar visita →</button>`;
+  }
+
+  $('calendar-body').innerHTML = html;
+}
+
+function selectDate(i, ts) {
+  selDate = new Date(ts); selTime = null;
+  renderCalendar();
+}
+
+function selectTime(t) {
+  selTime = t;
+  renderCalendar();
+}
+
+function confirmVisit() {
+  $('calendar-body').innerHTML = `
+    <div class="confirm-success">
+      <div class="confirm-icon">✓</div>
+      <div class="confirm-title">¡Visita agendada!</div>
+      <div class="confirm-body">
+        Te esperamos el ${selDate.getDate()} de ${MON_NAMES[selDate.getMonth()]} a las ${selTime}.<br/>
+        Un asesor te confirmará por WhatsApp.
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   GUARDAR PROPUESTA (PDF)
+═══════════════════════════════════════════════ */
+function saveProposal() {
+  const btn = $('btn-save');
+  btn.disabled = true;
+  btn.innerHTML = 'Generando PDF...';
+
+  const D = window.__DATA__;
+  if (!D || !window.jspdf) {
+    setTimeout(() => { btn.disabled = false; btn.innerHTML = 'Guardar propuesta'; }, 1000);
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const { lead, precalificacion, proyecto, subsidio } = D;
+  const fmt = formatCOP;
+  const precioSub = proyecto.precioDesde - (subsidio.aplica ? subsidio.monto : 0);
+  const W = 210, M = 20, CW = W - 2 * M;
+  let y = 20;
+
+  doc.setDrawColor(227, 6, 19);
+  doc.setLineWidth(1.2);
+  doc.line(M, y, W - M, y);
+  y += 8;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(45, 45, 45);
+  doc.text('CUSEZAR', M, y);
+
+  if (precalificacion.aplica) {
+    const bText = 'Precalificado';
+    doc.setFontSize(9);
+    const bw = doc.getTextWidth(bText) + 14;
+    doc.setFillColor(227, 6, 19);
+    doc.roundedRect(W - M - bw, y - 5, bw, 7, 3, 3, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.text('\u2713 ' + bText, W - M - bw / 2, y - 0.5, { align: 'center' });
+  }
+  y += 12;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(12);
+  doc.setTextColor(122, 122, 122);
+  doc.text('Hola ' + lead.nombre.split(' ')[0] + ',', M, y);
+  y += 8;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(45, 45, 45);
+  doc.text('Tu hogar ideal en', M, y);
+  y += 9;
+  doc.setTextColor(227, 6, 19);
+  doc.text(proyecto.nombre, M, y);
+  y += 12;
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  const chips = ['\uD83D\uDCCD ' + proyecto.ciudad, proyecto.tipo, 'Entrega: ' + proyecto.entrega];
+  let cx = M;
+  chips.forEach(c => {
+    const tw = doc.getTextWidth(c) + 8;
+    doc.setFillColor(242, 242, 242);
+    doc.roundedRect(cx, y - 4, tw, 7, 3, 3, 'F');
+    doc.setTextColor(74, 74, 74);
+    doc.text(c, cx + 4, y);
+    cx += tw + 4;
+  });
+  y += 14;
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(227, 6, 19);
+  doc.text('TU PRECALIFICACI\u00D3N', M, y);
+  y += 6;
+
+  const cardH = 42;
+  doc.setFillColor(45, 45, 45);
+  doc.roundedRect(M, y, CW, cardH, 4, 4, 'F');
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(200, 200, 200);
+  doc.text('Monto aprobado hasta', M + 8, y + 8);
+  doc.setFontSize(22);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(245, 184, 0);
+  doc.text(fmt(precalificacion.montoAprobado), M + 8, y + 18);
+
+  const boxW = (CW - 24) / 2;
+  doc.setFillColor(60, 60, 60);
+  doc.roundedRect(M + 8, y + 24, boxW, 14, 2, 2, 'F');
+  doc.roundedRect(M + 8 + boxW + 4, y + 24, boxW, 14, 2, 2, 'F');
+
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(160, 160, 160);
+  doc.text('INGRESOS', M + 12, y + 29);
+  doc.text('CUOTA M\u00C1X.', M + 12 + boxW + 4, y + 29);
+
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(255, 255, 255);
+  doc.text(fmt(precalificacion.ingresosMensuales), M + 12, y + 35);
+  doc.text(fmt(precalificacion.capacidadEndeudamiento), M + 12 + boxW + 4, y + 35);
+  y += cardH + 8;
+
+  if (subsidio.aplica) {
+    doc.setFillColor(255, 248, 225);
+    doc.setDrawColor(245, 184, 0);
+    doc.roundedRect(M, y, CW, 18, 3, 3, 'FD');
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(45, 45, 45);
+    doc.text('\u00A1Aplicas a subsidio!', M + 16, y + 7);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(74, 74, 74);
+    doc.text(subsidio.tipo + ' por ' + fmt(subsidio.monto) + ' a trav\u00E9s de ' + subsidio.cajaCompensacion, M + 16, y + 14);
+    y += 24;
+  }
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(227, 6, 19);
+  doc.text('DETALLES DEL PROYECTO', M, y);
+  y += 6;
+
+  const stats = [
+    { label: 'Precio desde', value: fmt(proyecto.precioDesde), accent: false },
+    { label: 'Con subsidio', value: fmt(precioSub), accent: true },
+    { label: '\u00C1rea', value: proyecto.areaDesde + ' - ' + proyecto.areaHasta + ' m\u00B2', accent: false },
+    { label: 'Habitaciones', value: proyecto.habitaciones, accent: false },
+  ];
+  const sW = (CW - 6) / 2, sH = 16;
+  stats.forEach((s, i) => {
+    const sx = M + (i % 2) * (sW + 6);
+    const sy = y + Math.floor(i / 2) * (sH + 4);
+    if (s.accent) {
+      doc.setFillColor(227, 6, 19);
+      doc.roundedRect(sx, sy, sW, sH, 3, 3, 'F');
+    } else {
+      doc.setFillColor(248, 248, 248);
+      doc.roundedRect(sx, sy, sW, sH, 3, 3, 'F');
+    }
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(s.accent ? 255 : 122, s.accent ? 220 : 122, s.accent ? 220 : 122);
+    doc.text(s.label.toUpperCase(), sx + 6, sy + 5.5);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(s.accent ? 255 : 45, s.accent ? 255 : 45, s.accent ? 255 : 45);
+    doc.text(s.value, sx + 6, sy + 12);
+  });
+  y += 2 * (sH + 4) + 8;
+
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(227, 6, 19);
+  doc.text('AMENIDADES', M, y);
+  y += 6;
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  let ax = M;
+  proyecto.amenidades.forEach(a => {
+    const tw = doc.getTextWidth(a) + 8;
+    if (ax + tw > W - M) { ax = M; y += 8; }
+    doc.setFillColor(242, 242, 242);
+    doc.roundedRect(ax, y - 3.5, tw, 7, 3, 3, 'F');
+    doc.setTextColor(74, 74, 74);
+    doc.text(a, ax + 4, y);
+    ax += tw + 3;
+  });
+  y += 16;
+
+  doc.setDrawColor(227, 6, 19);
+  doc.setLineWidth(0.8);
+  doc.line(M, y, M + CW * 0.3, y);
+  doc.setDrawColor(245, 184, 0);
+  doc.line(M + CW * 0.3, y, M + CW * 0.6, y);
+  y += 10;
+
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(176, 176, 176);
+  doc.text('Propuesta generada exclusivamente para ' + lead.nombre, W / 2, y, { align: 'center' });
+  y += 4;
+  doc.text('Esta información es preliminar y está sujeta a verificación.', W / 2, y, { align: 'center' });
+  y += 5;
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(45, 45, 45);
+  doc.text('\u00A9 Cusezar ' + new Date().getFullYear(), W / 2, y, { align: 'center' });
+
+  doc.save('Propuesta_Cusezar_' + proyecto.nombre.replace(/\s+/g, '_') + '.pdf');
+
+  btn.classList.add('saved');
+  btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+    <circle cx="10" cy="10" r="9" stroke="#0a7c42" stroke-width="2"/>
+    <path d="M6 10l3 3 5-6" stroke="#0a7c42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg> ¡Propuesta guardada!`;
+  btn.disabled = false;
+  setTimeout(() => {
+    btn.classList.remove('saved');
+    btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="M10 3v10m0 0l-3.5-3.5M10 13l3.5-3.5" stroke="#2D2D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M3 14v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="#2D2D2D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg> Guardar propuesta`;
+  }, 4000);
+}
+
+/* ═══════════════════════════════════════════════
+   INICIALIZAR
+═══════════════════════════════════════════════ */
+function init() {
+  setTimeout(() => {
+    const D = getParams();
+    window.__DATA__ = D;
+
+    const { lead, precalificacion, proyecto, subsidio } = D;
+    const precioConSubsidio = proyecto.precioDesde - (subsidio.aplica ? subsidio.monto : 0);
+    const primerNombre = lead.nombre.split(' ')[0];
+
+    /* Badge precalificado */
+    if (precalificacion.aplica) $('badge-precal').style.display = '';
+
+    /* Greeting */
+    $('greeting-sub').textContent = 'Hola ' + primerNombre + ',';
+    $('proyecto-nombre').textContent = proyecto.nombre;
+
+    /* Chips */
+    $('chip-ciudad').textContent = '📍 ' + proyecto.ciudad;
+    $('chip-tipo').textContent = proyecto.tipo;
+    $('chip-entrega').textContent = 'Entrega: ' + proyecto.entrega;
+
+    /* Precalificación */
+    const montoEl = $('precal-monto');
+    montoEl.textContent = formatCOP(0);
+    animateCounter(montoEl, precalificacion.montoAprobado);
+    $('precal-ingresos').textContent = formatCOP(precalificacion.ingresosMensuales);
+    $('precal-cuota').textContent = formatCOP(precalificacion.capacidadEndeudamiento);
+
+    /* Subsidio */
+    if (subsidio.aplica) {
+      $('subsidio-section').style.display = '';
+      $('subsidio-body').innerHTML =
+        `<strong>${subsidio.tipo}</strong> por <strong>${formatCOP(subsidio.monto)}</strong> a través de ${subsidio.cajaCompensacion}`;
+    }
+
+    /* Stats */
+    $('stat-precio').textContent = formatCOP(proyecto.precioDesde);
+    $('stat-precio-sub').textContent = formatCOP(precioConSubsidio);
+    $('stat-area').textContent = `${proyecto.areaDesde} - ${proyecto.areaHasta} m²`;
+    $('stat-hab').textContent = proyecto.habitaciones;
+
+    /* Amenidades */
+    $('amenidades').innerHTML = proyecto.amenidades
+      .map(a => `<span class="amenidad">${a}</span>`).join('');
+
+    /* Footer */
+    $('footer-text').textContent = 'Propuesta generada exclusivamente para ' + lead.nombre;
+    $('footer-year').textContent = '© Cusezar ' + new Date().getFullYear();
+
+    /* Mostrar app */
+    $('loader').style.display = 'none';
+    $('app').style.display = '';
+  }, 600);
+}
+
+init();
+</script>
+</body>
+</html>
